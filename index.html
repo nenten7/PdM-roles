@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Product Opportunities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#FAFAFA;color:#1a1a1a;-webkit-font-smoothing:antialiased}a{color:inherit}
+.header{background:#1a1a1a;padding:40px 20px 28px;color:#fff}.header-inner{max-width:680px;margin:0 auto}.header-top{display:flex;justify-content:space-between;align-items:flex-start}.header-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:10px}.header h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.header p{font-size:13px;color:rgba(255,255,255,.55);margin-top:8px;line-height:1.5}
+.lang-toggle{background:rgba(255,255,255,.12);border:none;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;transition:background .2s}.lang-toggle:hover{background:rgba(255,255,255,.2)}
+.filters{background:#FAFAFA;border-bottom:1px solid #eee;padding:16px 20px}.filters-inner{max-width:680px;margin:0 auto}.filter-group{margin-bottom:10px}.filter-label{font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}.filter-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}.filter-chips::-webkit-scrollbar{display:none}
+.chip{padding:6px 14px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#555;font-size:13px;font-weight:400;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:inherit;outline:none}.chip.active{border-color:#1a1a1a;background:#1a1a1a;color:#fff;font-weight:600}
+.filter-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#999;margin-top:6px}.clear-btn{font-size:12px;color:#999;background:none;border:none;cursor:pointer;text-decoration:underline;font-family:inherit}
+.cards{max-width:680px;margin:0 auto;padding:20px 20px 160px}
+.card{background:#fff;border:1px solid #E8E8E8;border-radius:12px;padding:16px 20px;margin-bottom:12px;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.04)}.card.expanded{padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}.card.selected{border:2px solid #1a1a1a;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card-header{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.company-logo{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em;overflow:hidden}.company-logo img{width:100%;height:100%;object-fit:contain}
+.card-info{flex:1;min-width:0}.card-title-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}.company-name{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.role-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:.02em;text-transform:uppercase}.role-badge.pdm{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}.role-badge.pm{background:#E3F2FD;color:#1565C0;border:1px solid #90CAF9}.role-badge.leadership{background:#FFF3E0;color:#E65100;border:1px solid #FFCC80}
+.role-title{font-size:14px;color:#444;font-weight:500;margin-bottom:6px}.oneliner{font-size:13px;color:#777;line-height:1.5}
+.expand-arrow{font-size:11px;color:#999;flex-shrink:0;margin-top:4px;transition:transform .2s}.card.expanded .expand-arrow{transform:rotate(180deg)}
+.tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;cursor:pointer}.tag{font-size:12px;padding:3px 10px;border-radius:6px;background:#F5F5F5;color:#666;font-weight:400}.tag.salary{font-size:14px;font-weight:700;color:#1a1a1a}.tag.remote{color:#2E7D32;font-weight:600;background:#E8F5E9}.tag.jp-none{color:#7B1FA2;background:#F3E5F5;border:1px solid #CE93D8;font-weight:500}.tag.jp-other{border:1px solid #DDD;font-weight:500}.tag.en-true{color:#1565C0;background:#E3F2FD;border:1px solid #90CAF9;font-weight:500}.tag.en-false{color:#E65100;background:#FFF3E0;border:1px solid #FFCC80;font-weight:500}
+.expanded-content{margin-top:20px;padding-top:18px;border-top:1px solid #EFEFEF;animation:fadeIn .3s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.section-label{font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}.section{margin-bottom:16px}
+.highlight-item{font-size:13px;color:#444;padding-left:14px;position:relative;line-height:1.5;margin-bottom:4px}.highlight-item::before{content:'\2192';position:absolute;left:0;color:#ccc}
+.interview-steps{display:flex;flex-wrap:wrap;gap:6px}.interview-step{font-size:12px;color:#555;background:#F8F8F8;padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:6px}.step-num{font-size:10px;color:#bbb;font-weight:700}
+.cta-row{display:flex;gap:10px;margin-top:20px;align-items:center}.btn-select{padding:10px 20px;border-radius:8px;border:none;background:#1a1a1a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;flex:1;text-align:center}.btn-select.selected{background:#E8F5E9;color:#2E7D32}
+.btn-overview{padding:10px 20px;border-radius:8px;border:1.5px solid #1565C0;background:#E3F2FD;color:#1565C0;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;flex:1;text-align:center}
+.floating-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#1a1a1a;padding:16px 20px;box-shadow:0 -4px 20px rgba(0,0,0,.15);transform:translateY(100%);transition:transform .3s ease}.floating-bar.visible{transform:translateY(0)}.floating-bar-inner{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.floating-info{flex:1;min-width:0}.floating-count{font-size:14px;font-weight:600;color:#fff}.floating-companies{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-send{padding:12px 28px;border-radius:8px;border:none;background:#fff;color:#1a1a1a;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:opacity .2s}.btn-send:hover{opacity:.9}
+.send-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.send-modal{background:#fff;border-radius:16px 16px 0 0;padding:24px 20px 32px;width:100%;max-width:480px;animation:slideUp .3s ease}@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.send-modal-title{font-size:16px;font-weight:700;margin-bottom:6px;text-align:center}.send-modal-sub{font-size:13px;color:#888;margin-bottom:20px;text-align:center}.send-modal-roles{font-size:12px;color:#666;background:#F5F5F5;border-radius:8px;padding:12px 14px;margin-bottom:20px;line-height:1.6}
+.send-option{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:10px;border:1.5px solid #eee;margin-bottom:10px;cursor:pointer;transition:all .2s;text-decoration:none;color:inherit}.send-option:hover{border-color:#1a1a1a}.send-option-icon{font-size:24px;flex-shrink:0}.send-option-label{font-size:14px;font-weight:600}.send-option-desc{font-size:12px;color:#999;margin-top:2px}.send-option.line{border-color:#06C755}.send-option.line:hover{background:#f0faf4}
+.send-cancel{display:block;width:100%;padding:12px;border:none;background:none;font-size:14px;color:#999;cursor:pointer;font-family:inherit;text-align:center;margin-top:4px}
+.footer{border-top:1px solid #eee;padding:24px 20px;text-align:center;background:#fff}.footer-text{font-size:13px;color:#888;max-width:680px;margin:0 auto;line-height:1.6}.footer-name{font-weight:600;color:#555}
+.loading{text-align:center;padding:80px 20px;color:#999;font-size:14px}.loading-spinner{width:32px;height:32px;border:3px solid #eee;border-top-color:#1a1a1a;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}@keyframes spin{to{transform:rotate(360deg)}}.empty{text-align:center;padding:60px 20px;color:#999;font-size:14px}
+</style>
+</head>
+<body>
+<script>
+/* ============================================
+   SETUP - EDIT THESE 4 VALUES
+   ============================================ */
+
+// 1. Your published Google Sheet CSV URL
+//    (Google Sheets > File > Share > Publish to web > Roles sheet > CSV)
+var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBxgJ-0RuIZpAH_QTBvGrhzzUdiHmiUbOhQVRSmktLU17n5kkGRgwDx3oWI2OQ63a2d4SUe8i8VQu0/pub?gid=794786569&single=true&output=csv';
+
+// 2. Your contact info (shown in footer and send modal)
+var CONTACT = {
+  name:    'Khang Le',
+  title:   'Senior Talent Manager',
+  company: 'Robert Half',
+  email:   'khang.le@roberthalf.com',
+};
+
+// 3. Your LINE ID (find it in LINE app > Settings > Profile > ID)
+//    Candidates will be able to send you their selections via LINE
+var LINE_ID = 'nenten7';
+
+// 4. Analytics URL (leave empty to disable, set up later)
+//    This is your Google Apps Script Web App URL for tracking
+var ANALYTICS_URL = '';
+</script>
+<div id="app"><div class="loading"><div class="loading-spinner"></div>Loading opportunities...</div></div>
+<script>
+var roles=[],expandedId=null,selectedIds=new Set(),lang='en';
+var filters={companyType:new Set(),businessModel:new Set(),remote:new Set(),japanese:new Set(),english:'All'};
+var COLORS={},CC=['#2D5F8A','#8A2D5F','#5F8A2D','#2D8A7A','#8A5F2D','#5F2D8A','#2D8A3F','#8A2D2D','#3F5F8A','#6B4F2D','#4F2D6B','#2D6B4F','#7A4A2D','#4A2D7A','#2D7A5A'];
+function getColor(n){if(COLORS[n])return COLORS[n];var h=0;for(var i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);COLORS[n]=CC[Math.abs(h)%CC.length];return COLORS[n]}
+function getInitials(n){var c=n.replace(/[^A-Z]/g,'');return c.length>=2?c.slice(0,2):n.slice(0,2).toUpperCase()}
+function classifyType(r){var l=r.toLowerCase();if(l.includes('cpo')||l.includes('chief')||l.includes('head of'))return'leadership';if(l.includes('project'))return'pm';return'pdm'}
+function remoteLabel(d){if(d===0)return'Full Remote';if(d>=5)return'Onsite';return'Hybrid'}
+function officeDaysText(d,j){if(d===0)return j?'フルリモート':'Full Remote';if(d>=5)return j?'オンサイト（週5日）':'Onsite (5 days)';return j?'週'+d+'日出社':d+' day'+(d>1?'s':'')+'/week in office'}
+function salaryText(a,b){if(a===b)return'\u00A5'+a+'M';return'\u00A5'+a+'M ~ \u00A5'+b+'M'}
+function splitSemi(s){return s?s.split(';').map(function(x){return x.trim()}).filter(Boolean):[]}
+function logoHtml(r){return getInitials(r.company)}
+function logoStyle(r){return'background:'+getColor(r.company)}
+
+// URL PARAMS
+var urlCompanies=null;
+(function(){var p=new URLSearchParams(window.location.search);if(p.get('lang')==='ja')lang='ja';if(p.get('english')==='true')filters.english='English Used';if(p.get('english')==='false')filters.english='Japanese Only';if(p.get('remote'))p.get('remote').split(',').forEach(function(v){filters.remote.add(v.trim())});if(p.get('japanese'))p.get('japanese').split(',').forEach(function(v){filters.japanese.add(v.trim())});if(p.get('type'))p.get('type').split(',').forEach(function(v){filters.companyType.add(v.trim())});if(p.get('model'))p.get('model').split(',').forEach(function(v){filters.businessModel.add(v.trim())});var c=p.get('companies');if(c)urlCompanies=c.toLowerCase().split(',').map(function(s){return s.trim()})})();
+
+// ANALYTICS
+function trackEvent(action,company,role){if(!ANALYTICS_URL)return;fetch(ANALYTICS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({timestamp:new Date().toISOString(),ref:new URLSearchParams(window.location.search).get('ref')||'direct',action:action,company:company||'',role:role||'',lang:lang})}).catch(function(){})}
+
+// LOAD DATA
+Papa.parse(SHEET_CSV_URL,{download:true,header:true,skipEmptyLines:true,complete:function(results){
+roles=results.data.map(function(row,i){return{id:i,company:(row.Company||'').trim(),role:(row.Role||'').trim(),salaryMin:parseInt(row.SalaryMin)||0,salaryMax:parseInt(row.SalaryMax)||0,officedays:parseInt(row.OfficeDays)||0,japanese:(row.Japanese||'').trim(),englishUsed:(row.EnglishUsed||'').trim().toUpperCase()==='TRUE',businessModel:(row.BusinessModel||'').trim(),companyType:(row.CompanyType||'').trim(),size:(row.Size||'').trim(),industry:(row.Industry||'').trim(),oneliner:(row.Oneliner||'').trim(),oneliner_jp:(row.Oneliner_JP||'').trim(),highlights:splitSemi(row.Highlights),highlights_jp:splitSemi(row.Highlights_JP),interview:splitSemi(row.InterviewProcess),overviewUrl:(row.OverviewUrl||'').trim()}}).filter(function(r){return r.company&&r.role});
+trackEvent('page_opened');render()},error:function(err){document.getElementById('app').innerHTML='<div class="loading" style="color:#c00"><p>Could not load data.</p><p style="font-size:12px;margin-top:8px;color:#999">'+(err.message||'')+'</p></div>'}});
+
+// FILTER
+function getFiltered(){return roles.filter(function(r){
+if(urlCompanies&&!urlCompanies.some(function(c){return r.company.toLowerCase().includes(c)}))return false;
+if(filters.companyType.size>0&&!filters.companyType.has(r.companyType))return false;
+if(filters.businessModel.size>0&&!filters.businessModel.has(r.businessModel))return false;
+if(filters.remote.size>0&&!filters.remote.has(remoteLabel(r.officedays)))return false;
+if(filters.japanese.size>0&&!filters.japanese.has(r.japanese))return false;
+if(filters.english!=='All'){if(filters.english==='English Used'&&!r.englishUsed)return false;if(filters.english==='Japanese Only'&&r.englishUsed)return false}
+return true})}
+
+// ACTIONS
+function toggleExpand(id){expandedId=expandedId===id?null:id;if(expandedId!==null){var r=roles.find(function(x){return x.id===id});if(r)trackEvent('expanded',r.company,r.role)}render()}
+function toggleSelect(id,e){if(e)e.stopPropagation();var r=roles.find(function(x){return x.id===id});if(selectedIds.has(id))selectedIds.delete(id);else{selectedIds.add(id);if(r)trackEvent('selected',r.company,r.role)}render()}
+function toggleMultiFilter(k,v){if(filters[k].has(v))filters[k].delete(v);else filters[k].add(v);render()}
+function toggleSingleFilter(k,v){filters[k]=filters[k]===v?'All':v;render()}
+function clearFilters(){filters={companyType:new Set(),businessModel:new Set(),remote:new Set(),japanese:new Set(),english:'All'};render()}
+function toggleLang(){lang=lang==='en'?'ja':'en';render()}
+
+function sendSelection(){
+var selected=roles.filter(function(r){return selectedIds.has(r.id)});var isJa=lang==='ja';
+var roleListText=selected.map(function(r){return'- '+r.company+': '+r.role}).join('\n');
+var roleListHtml=selected.map(function(r){return r.company+': '+r.role}).join('<br>');
+var msg=isJa?CONTACT.name+'さん\n\nご共有いただいた求人情報をありがとうございます。以下のポジションに興味があります:\n\n'+roleListText+'\n\n次のステップについてお話しできればと思います。':'Hi '+CONTACT.name+',\n\nThank you for sharing the opportunities. I\'d like to proceed with:\n\n'+roleListText+'\n\nLooking forward to discussing next steps.';
+var enc=encodeURIComponent(msg);
+var lineUrl='https://line.me/R/share?text='+enc;
+var mailUrl='mailto:'+CONTACT.email+'?subject='+encodeURIComponent("Roles I'd like to proceed with")+'&body='+enc;
+trackEvent('send_opened',selected.map(function(r){return r.company}).join(', '),'');
+var m=document.createElement('div');m.className='send-overlay';m.onclick=function(e){if(e.target===m)m.remove()};
+m.innerHTML='<div class="send-modal"><div class="send-modal-title">'+(isJa?'送信方法を選択':'How would you like to send?')+'</div><div class="send-modal-sub">'+(isJa?'選択した求人を'+CONTACT.name+'に共有します':'Share your selected roles with '+CONTACT.name)+'</div><div class="send-modal-roles">'+roleListHtml+'</div><a class="send-option line" href="'+lineUrl+'" onclick="trackEvent(\'sent_line\');this.closest(\'.send-overlay\').remove()"><span class="send-option-icon">💬</span><div><div class="send-option-label">LINE</div><div class="send-option-desc">'+(isJa?'LINEでメッセージを送る':'Send a message via LINE')+'</div></div></a><a class="send-option" href="'+mailUrl+'" onclick="trackEvent(\'sent_email\');this.closest(\'.send-overlay\').remove()"><span class="send-option-icon">📧</span><div><div class="send-option-label">'+(isJa?'メール':'Email')+'</div><div class="send-option-desc">'+CONTACT.email+'</div></div></a><button class="send-cancel" onclick="this.closest(\'.send-overlay\').remove()">'+(isJa?'キャンセル':'Cancel')+'</button></div>';
+document.body.appendChild(m)}
+
+// RENDER
+function render(){
+var isJa=lang==='ja',filtered=getFiltered();
+var ac=filters.companyType.size+filters.businessModel.size+filters.remote.size+filters.japanese.size+(filters.english!=='All'?1:0);
+var t={curated:isJa?'厳選された求人情報':'Curated for you',title:isJa?'プロダクト求人一覧':'Product Opportunities',subtitle:isJa?'東京のテックエコシステムから厳選した求人情報です。カードをタップして詳細を確認し、フィルターで絞り込みましょう。':'Handpicked roles across Tokyo\'s tech ecosystem. Tap any card for details, or filter to find what fits.',ctype:isJa?'企業タイプ':'Company Type',bmodel:isJa?'ビジネスモデル':'Business Model',workStyle:isJa?'勤務形態':'Work Style',japanese:isJa?'日本語':'Japanese',english:isJa?'英語':'English',fullRemote:isJa?'フルリモート':'Full Remote',hybrid:isJa?'ハイブリッド':'Hybrid',onsite:isJa?'オンサイト':'Onsite',engUsed:isJa?'英語使用あり':'English Used',jpOnly:isJa?'日本語のみ':'Japanese Only',jpCo:isJa?'日系企業':'Japanese',intlCo:isJa?'外資系企業':'International',jpGl:isJa?'日系グローバル':'Japanese Global',noJp:'No Japanese OK',conv:isJa?'日常会話':'Conversational',biz:isJa?'ビジネス':'Business',flu:isJa?'流暢':'Fluent',found:isJa?filtered.length+'件の求人':filtered.length+' role'+(filtered.length!==1?'s':'')+' found',clear:isJa?'クリア':'Clear filters',ind:isJa?'業界':'Industry',why:isJa?'この求人の魅力':'Why this role',iv:isJa?'選考プロセス':'Interview Process',st:isJa?'ステップ':'steps',sel:isJa?'選択する':'Select to proceed',seld:isJa?'✓ 選択済み':'✓ Selected',ov:isJa?'📄 詳細を見る':'📄 Full overview',send:isJa?CONTACT.name+'に送信':'Send to '+CONTACT.name,foot:isJa?'ご質問はお気軽にお問い合わせください。':'Questions about any of these roles? Let\'s schedule a quick call to discuss.',emp:isJa?'フィルター条件に一致する求人がありません。':'No roles match your current filters. Try adjusting them.'};
+var selRoles=roles.filter(function(r){return selectedIds.has(r.id)});var selCo=[...new Set(selRoles.map(function(r){return r.company}))].join(', ');
+var h='';
+// Header
+h+='<div class="header"><div class="header-inner"><div class="header-top"><div><div class="header-label">'+t.curated+'</div><h1>'+t.title+'</h1></div><button class="lang-toggle" onclick="toggleLang()">'+(isJa?'🇬🇧 EN':'🇯🇵 JP')+'</button></div><p>'+t.subtitle+'</p></div></div>';
+// Filters
+h+='<div class="filters"><div class="filters-inner">';
+h+=mfg('companyType',t.ctype,[{v:'Japanese',l:t.jpCo},{v:'International',l:t.intlCo},{v:'Japanese Global',l:t.jpGl}]);
+h+=mfg('businessModel',t.bmodel,[{v:'B2B',l:'B2B'},{v:'B2C',l:'B2C'},{v:'B2B2C',l:'B2B2C'},{v:'C2C',l:'C2C'}]);
+h+=mfg('remote',t.workStyle,[{v:'Full Remote',l:t.fullRemote},{v:'Hybrid',l:t.hybrid},{v:'Onsite',l:t.onsite}]);
+h+=mfg('japanese',t.japanese,[{v:'No Japanese OK',l:t.noJp},{v:'Conversational',l:t.conv},{v:'Business',l:t.biz},{v:'Fluent',l:t.flu}]);
+h+='<div class="filter-group"><div class="filter-label">'+t.english+'</div><div class="filter-chips">';
+[{v:'English Used',l:t.engUsed},{v:'Japanese Only',l:t.jpOnly}].forEach(function(o){h+='<button class="chip '+(filters.english===o.v?'active':'')+'" onclick="toggleSingleFilter(\'english\',\''+o.v+'\')">'+o.l+'</button>'});
+h+='</div></div>';
+h+='<div class="filter-meta"><span>'+t.found+'</span>';
+if(ac>0)h+='<button class="clear-btn" onclick="clearFilters()">'+t.clear+'</button>';
+h+='</div></div></div>';
+// Cards
+h+='<div class="cards">';
+if(!filtered.length)h+='<div class="empty">'+t.emp+'</div>';
+filtered.forEach(function(r){h+=rc(r,t)});
+h+='</div>';
+// Footer
+h+='<div class="footer"><div class="footer-text">'+t.foot+'<br><span class="footer-name">'+CONTACT.name+'</span> · '+CONTACT.title+' · '+CONTACT.company+'</div></div>';
+// Floating
+h+='<div class="floating-bar '+(selectedIds.size>0?'visible':'')+'"><div class="floating-bar-inner"><div class="floating-info"><div class="floating-count">'+(isJa?selectedIds.size+'件選択中':selectedIds.size+' role'+(selectedIds.size!==1?'s':'')+' selected')+'</div><div class="floating-companies">'+selCo+'</div></div><button class="btn-send" onclick="sendSelection()">'+t.send+'</button></div></div>';
+document.getElementById('app').innerHTML=h}
+
+function mfg(k,label,opts){var h='<div class="filter-group"><div class="filter-label">'+label+'</div><div class="filter-chips">';opts.forEach(function(o){h+='<button class="chip '+(filters[k].has(o.v)?'active':'')+'" onclick="toggleMultiFilter(\''+k+'\',\''+o.v.replace(/'/g,"\\'")+'\')">'+o.l+'</button>'});return h+'</div></div>'}
+
+function rc(r,t){
+var isJa=lang==='ja',type=classifyType(r.role),isExp=expandedId===r.id,isSel=selectedIds.has(r.id);
+var ol=(isJa&&r.oneliner_jp)?r.oneliner_jp:r.oneliner;
+var hl=(isJa&&r.highlights_jp.length>0)?r.highlights_jp:r.highlights;
+var jpT=r.japanese==='No Japanese OK'?'<span class="tag jp-none">🌐 No JP needed</span>':'<span class="tag jp-other">🇯🇵 '+r.japanese+'</span>';
+var enT=r.englishUsed?'<span class="tag en-true">🇬🇧 '+(isJa?'英語使用':'English Used')+'</span>':'<span class="tag en-false">🇯🇵 '+(isJa?'日本語のみ':'Japanese Only')+'</span>';
+var ct='';if(r.companyType){ct=isJa?(r.companyType==='Japanese'?'日系':r.companyType==='International'?'外資系':'日系グローバル'):r.companyType}
+var h='<div class="card'+(isExp?' expanded':'')+(isSel?' selected':'')+'">';
+h+='<div class="card-header" onclick="toggleExpand('+r.id+')"><div class="company-logo" style="'+logoStyle(r)+'">'+logoHtml(r)+'</div><div class="card-info"><div class="card-title-row"><span class="company-name">'+r.company+'</span><span class="role-badge '+type+'">'+(type==='pdm'?'PdM':type==='pm'?'PM':'Leadership')+'</span></div><div class="role-title">'+r.role+'</div><div class="oneliner">'+ol+'</div></div><span class="expand-arrow">▼</span></div>';
+h+='<div class="tags" onclick="toggleExpand('+r.id+')"><span class="tag salary">'+salaryText(r.salaryMin,r.salaryMax)+'</span><span class="tag '+(r.officedays===0?'remote':'')+'">'+officeDaysText(r.officedays,isJa)+'</span>'+jpT+enT+'<span class="tag">'+r.businessModel+'</span>'+(ct?'<span class="tag">'+ct+'</span>':'')+'<span class="tag">'+r.size+'</span></div>';
+if(isExp){h+='<div class="expanded-content"><div class="section"><div class="section-label">'+t.ind+'</div><div style="font-size:14px;color:#333">'+r.industry+'</div></div>';
+if(hl.length){h+='<div class="section"><div class="section-label">'+t.why+'</div>';hl.forEach(function(x){h+='<div class="highlight-item">'+x+'</div>'});h+='</div>'}
+if(r.interview.length){h+='<div class="section"><div class="section-label">'+t.iv+' ('+r.interview.length+' '+t.st+')</div><div class="interview-steps">';r.interview.forEach(function(s,i){h+='<div class="interview-step"><span class="step-num">'+(i+1)+'</span>'+s+'</div>'});h+='</div></div>'}
+h+='<div class="cta-row"><button class="btn-select '+(isSel?'selected':'')+'" onclick="toggleSelect('+r.id+',event)">'+(isSel?t.seld:t.sel)+'</button>';
+if(r.overviewUrl)h+='<a class="btn-overview" href="'+r.overviewUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation();trackEvent(\'overview\',\''+r.company.replace(/'/g,'')+'\',\''+r.role.replace(/'/g,'')+'\')">'+t.ov+'</a>';
+h+='</div></div>'}
+return h+'</div>'}
+</script>
+</body>
+</html>
